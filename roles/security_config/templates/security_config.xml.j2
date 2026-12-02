@@ -5,14 +5,14 @@
 <server>
 
     <featureManager>
-        <feature>{{ openliberty_security_feature }}</feature>
+        <feature>{{ openliberty_security_feature | e }}</feature>
 {% if openliberty_security_registry_type == 'ldap' %}
-        <feature>{{ openliberty_security_ldap_feature }}</feature>
+        <feature>{{ openliberty_security_ldap_feature | e }}</feature>
 {% endif %}
     </featureManager>
 {% if openliberty_security_registry_type == 'basic' %}
 
-    <basicRegistry id="{{ openliberty_security_registry_id }}" realm="{{ openliberty_security_realm }}">
+    <basicRegistry id="{{ openliberty_security_registry_id | e }}" realm="{{ openliberty_security_realm | e }}">
 {% for u in openliberty_security_users %}
         <user name="{{ u.name | e }}" password="{{ u.password | e }}" />
 {% endfor %}
@@ -26,11 +26,11 @@
     </basicRegistry>
 {% elif openliberty_security_registry_type == 'ldap' %}
 
-    <ldapRegistry id="{{ openliberty_security_ldap_id }}"
-                  realm="{{ openliberty_security_ldap_realm }}"
-                  host="{{ openliberty_security_ldap_host }}"
-                  port="{{ openliberty_security_ldap_port }}"
-                  ldapType="{{ openliberty_security_ldap_type }}"
+    <ldapRegistry id="{{ openliberty_security_ldap_id | e }}"
+                  realm="{{ openliberty_security_ldap_realm | e }}"
+                  host="{{ openliberty_security_ldap_host | e }}"
+                  port="{{ openliberty_security_ldap_port | e }}"
+                  ldapType="{{ openliberty_security_ldap_type | e }}"
                   baseDN="{{ openliberty_security_ldap_base_dn | e }}"
 {% if openliberty_security_ldap_bind_dn | length > 0 %}
                   bindDN="{{ openliberty_security_ldap_bind_dn | e }}"
@@ -38,9 +38,9 @@
 {% endif %}
                   sslEnabled="{{ openliberty_security_ldap_ssl_enabled | bool | lower }}"
 {% if openliberty_security_ldap_ssl_ref | length > 0 %}
-                  sslRef="{{ openliberty_security_ldap_ssl_ref }}"
+                  sslRef="{{ openliberty_security_ldap_ssl_ref | e }}"
 {% endif %}
-                  searchTimeout="{{ openliberty_security_ldap_search_timeout }}"
+                  searchTimeout="{{ openliberty_security_ldap_search_timeout | e }}"
     />
 {% endif %}
 
@@ -52,10 +52,10 @@
 
     <httpSession cookieSecure="{{ openliberty_security_session_cookie_secure | bool | lower }}"
                  cookieHttpOnly="{{ openliberty_security_session_cookie_http_only | bool | lower }}"
-                 cookieSameSite="{{ openliberty_security_session_cookie_same_site }}"
+                 cookieSameSite="{{ openliberty_security_session_cookie_same_site | e }}"
     />
 
-    <ltpa expiration="{{ openliberty_security_ltpa_expiration }}"
+    <ltpa expiration="{{ openliberty_security_ltpa_expiration | e }}"
 {% if openliberty_security_ltpa_keys_password | length > 0 %}
           keysPassword="{{ openliberty_security_ltpa_keys_password | e }}"
 {% endif %}

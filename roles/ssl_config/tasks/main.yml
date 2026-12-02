@@ -50,6 +50,7 @@
   register: _openliberty_ssl_feature_install
   changed_when: "'CWWKF1700I' in _openliberty_ssl_feature_install.stdout"
   when: openliberty_ssl_install_features | bool
+  notify: Restart Open Liberty service
 
 - name: Ensure configDropins/overrides and security directories exist
   ansible.builtin.file:

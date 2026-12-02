@@ -3,6 +3,12 @@
 # Writes configDropins/overrides/admin_center_config.xml.
 # Reference: https://openliberty.io/docs/latest/admin-center.html
 
+- name: Check for security_config override
+  ansible.builtin.stat:
+    path: "{{ _openliberty_overrides_dir }}/security_config.xml"
+  register: _openliberty_admin_center_security_config
+  when: openliberty_admin_center_require_security_registry | bool
+
 - name: Validate Admin Center inputs
   ansible.builtin.assert:
     that:
@@ -10,9 +16,17 @@
         or openliberty_admin_center_administrator_groups | length > 0
       - not (openliberty_admin_center_require_https | bool)
         or (openliberty_https_enabled | bool)
+      - not (openliberty_admin_center_require_security_registry | bool)
+        or (openliberty_security_users | default([]) | length > 0)
+        or (openliberty_security_ldap_host | default('') | length > 0)
+        or (_openliberty_admin_center_security_config.stat.exists | default(false))
     fail_msg: >-
-      Admin Center needs at least one administrator user or group, and HTTPS
-      enabled (openliberty_https_enabled: true, see port_config and ssl_config roles).
+      Admin Center needs at least one administrator user or group; HTTPS enabled
+      (openliberty_https_enabled: true, see port_config and ssl_config); and a user
+      registry that backs those identities (run security_config first, or set
+      openliberty_security_users / openliberty_security_ldap_host). Set
+      openliberty_admin_center_require_security_registry: false only if the registry
+      is configured outside Ansible.
     quiet: true
 
 - name: Ensure Admin Center features are installed
@@ -26,6 +40,7 @@
   register: _openliberty_admin_center_feature_install
   changed_when: "'CWWKF1700I' in _openliberty_admin_center_feature_install.stdout"
   when: openliberty_admin_center_install_features | bool
+  notify: Restart Open Liberty service
 
 - name: Ensure configDropins/overrides directory exists
   ansible.builtin.file:

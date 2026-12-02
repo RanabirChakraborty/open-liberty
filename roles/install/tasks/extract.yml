@@ -8,25 +8,27 @@
     path: "{{ openliberty_install_dir }}/wlp"
   register: _openliberty_wlp_dir
 
+# Avoid owner/group on unarchive and ansible.builtin.file recurse=true: both walk
+# every archive member via the module and can OOM small CI runners. chown -R is
+# enough and much cheaper.
 - name: Extract Open Liberty archive
   ansible.builtin.unarchive:
     src: "{{ openliberty_install_workdir }}/{{ _openliberty_archive_filename }}"
     dest: "{{ openliberty_install_dir }}"
     remote_src: true
-    owner: "{{ openliberty_user }}"
-    group: "{{ openliberty_group }}"
     creates: "{{ openliberty_install_dir }}/wlp"
   become: true
   when: not _openliberty_wlp_dir.stat.exists
 
 - name: Ensure correct ownership of wlp directory tree
-  ansible.builtin.file:
-    path: "{{ openliberty_install_dir }}/wlp"
-    state: directory
-    owner: "{{ openliberty_user }}"
-    group: "{{ openliberty_group }}"
-    recurse: true
+  ansible.builtin.command:
+    cmd: >-
+      chown -R {{ openliberty_user }}:{{ openliberty_group }}
+      {{ openliberty_install_dir }}/wlp
   become: true
+  # Only after a fresh extract (same when as unarchive); keeps idempotence green.
+  changed_when: true
+  when: not _openliberty_wlp_dir.stat.exists
 
 - name: Remove downloaded archive
   ansible.builtin.file:

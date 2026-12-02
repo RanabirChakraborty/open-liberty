@@ -4,17 +4,17 @@
 <server>
 
     <featureManager>
-        <feature>{{ openliberty_datasource_feature }}</feature>
+        <feature>{{ openliberty_datasource_feature | e }}</feature>
     </featureManager>
 {% for d in openliberty_jdbc_drivers %}
 
-    <library id="{{ d.id }}Lib">
+    <library id="{{ d.id | e }}Lib">
 {% for jar in d.jars %}
-        <file name="${server.config.dir}/{{ openliberty_jdbc_driver_dir }}/{{ jar }}" />
+        <file name="${server.config.dir}/{{ openliberty_jdbc_driver_dir | e }}/{{ jar | e }}" />
 {% endfor %}
     </library>
 
-    <jdbcDriver id="{{ d.id }}" libraryRef="{{ d.id }}Lib"
+    <jdbcDriver id="{{ d.id | e }}" libraryRef="{{ d.id | e }}Lib"
 {% if d.data_source is defined %}
                 javax.sql.DataSource="{{ d.data_source | e }}"
 {% endif %}
@@ -31,24 +31,24 @@
 {% endfor %}
 {% for a in openliberty_datasource_auth %}
 
-    <authData id="{{ a.id }}" user="{{ a.user | e }}" password="{{ a.password | e }}" />
+    <authData id="{{ a.id | e }}" user="{{ a.user | e }}" password="{{ a.password | e }}" />
 {% endfor %}
 {% for ds in openliberty_datasources_config %}
 
-    <dataSource id="{{ ds.id }}"
-                jndiName="{{ ds.jndiName }}"
-                jdbcDriverRef="{{ ds.driver }}"
+    <dataSource id="{{ ds.id | e }}"
+                jndiName="{{ ds.jndiName | e }}"
+                jdbcDriverRef="{{ ds.driver | e }}"
 {% if ds.auth is defined and ds.auth | length > 0 %}
-                containerAuthDataRef="{{ ds.auth }}"
+                containerAuthDataRef="{{ ds.auth | e }}"
 {% endif %}
 {% if ds.type is defined %}
-                type="{{ ds.type }}"
+                type="{{ ds.type | e }}"
 {% endif %}
 {% if ds.isolationLevel is defined %}
-                isolationLevel="{{ ds.isolationLevel }}"
+                isolationLevel="{{ ds.isolationLevel | e }}"
 {% endif %}
 {% if ds.statementCacheSize is defined %}
-                statementCacheSize="{{ ds.statementCacheSize }}"
+                statementCacheSize="{{ ds.statementCacheSize | e }}"
 {% endif %}
     >
 {% set _pe = ds.properties_element | default('properties') %}

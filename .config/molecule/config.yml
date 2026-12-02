@@ -36,6 +36,9 @@ provisioner:
       interpreter_python: auto_silent
       remote_tmp: /tmp/.ansible/tmp
       ALLOW_BROKEN_CONDITIONALS: ${ALLOW_BROKEN_CONDITIONALS:-True}
+      # One host at a time: parallel Java install + Liberty extract across
+      # rhel8/9/10 OOMs GitHub runners (rc 137 / dead containers).
+      forks: 1
     ssh_connection:
       pipelining: false
   env:

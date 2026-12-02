@@ -63,6 +63,7 @@
   register: _openliberty_security_feature_install
   changed_when: "'CWWKF1700I' in _openliberty_security_feature_install.stdout"
   when: openliberty_security_install_features | bool
+  notify: Restart Open Liberty service
 
 - name: Ensure configDropins/overrides directory exists
   ansible.builtin.file:

@@ -4,9 +4,9 @@
 <server>
 
     <featureManager>
-        <feature>{{ openliberty_admin_center_feature }}</feature>
+        <feature>{{ openliberty_admin_center_feature | e }}</feature>
 {% for f in openliberty_admin_center_extra_features %}
-        <feature>{{ f }}</feature>
+        <feature>{{ f | e }}</feature>
 {% endfor %}
     </featureManager>
 

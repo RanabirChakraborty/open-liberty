@@ -17,6 +17,11 @@ openliberty_https_enabled: false
 openliberty_https_port: 9443
 # Fail when HTTPS is not enabled. Disable only if HTTPS is configured elsewhere.
 openliberty_admin_center_require_https: true
+# Fail unless a user registry backs the mapped identities. Accepts either
+# security_config vars in scope (basic users / LDAP host) or an existing
+# configDropins/overrides/security_config.xml. Disable only if the registry is
+# configured outside Ansible.
+openliberty_admin_center_require_security_registry: true
 
 openliberty_admin_center_feature: adminCenter-1.0
 # Extra features, e.g. ["monitor-1.0"] to populate the monitoring views.
@@ -26,6 +31,8 @@ openliberty_admin_center_install_features: true
 
 # Identities from the user registry (see security_config role) mapped to the
 # management roles. At least one administrator user or group is required.
+# These names/groups must exist in the registry; Admin Center alone does not
+# create accounts.
 openliberty_admin_center_administrator_users: []
 openliberty_admin_center_administrator_groups: []
 openliberty_admin_center_reader_users: []

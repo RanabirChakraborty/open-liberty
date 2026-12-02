@@ -13,7 +13,11 @@ Admin Center is available at `https://<host>:<https_port>/adminCenter/`.
 - Open Liberty installed and running
 - `become: true`
 - HTTPS enabled: [`port_config`](../port_config/README.md) with `openliberty_https_enabled: true`, plus [`ssl_config`](../ssl_config/README.md)
-- A user registry containing the mapped users/groups: [`security_config`](../security_config/README.md)
+- A user registry containing the mapped users/groups: [`security_config`](../security_config/README.md).
+  Admin Center only writes role mappings; without a registry those identities
+  cannot authenticate. Run `security_config` before this role (as in
+  `playbooks/configure_server.yml`), or ensure `openliberty_security_users` /
+  LDAP host vars are in scope / `security_config.xml` already exists.
 
 ## Security behaviour
 
@@ -21,6 +25,10 @@ Admin Center is available at `https://<host>:<https_port>/adminCenter/`.
   console is never left without a role mapping.
 - The role fails unless `openliberty_https_enabled` is `true` (override with
   `openliberty_admin_center_require_https: false` only if HTTPS is configured outside Ansible).
+- The role fails unless a user registry is present (basic users / LDAP host vars
+  in scope, or `configDropins/overrides/security_config.xml` on disk). Override
+  with `openliberty_admin_center_require_security_registry: false` only if the
+  registry is configured outside Ansible.
 - `remoteFileAccess` directories are not opened unless you list them.
 - `adminCenter-1.0` is not part of the Web Profile runtime; the role installs it
   with `featureUtility` unless `openliberty_admin_center_install_features` is `false`.
@@ -30,13 +38,14 @@ Admin Center is available at `https://<host>:<https_port>/adminCenter/`.
 
 | Variable | Description | Default |
 |:---------|:------------|:--------|
-| `openliberty_admin_center_administrator_users` / `_groups` | Mapped to `administrator-role` (at least one required) | `[]` |
+| `openliberty_admin_center_administrator_users` / `_groups` | Mapped to `administrator-role` (at least one required; must exist in the registry) | `[]` |
 | `openliberty_admin_center_reader_users` / `_groups` | Mapped to `reader-role` | `[]` |
 | `openliberty_admin_center_read_dirs` / `_write_dirs` | `remoteFileAccess` directories | `[]` |
 | `openliberty_admin_center_extra_features` | e.g. `["monitor-1.0"]` | `[]` |
 | `openliberty_admin_center_feature` | Admin Center feature | `adminCenter-1.0` |
 | `openliberty_admin_center_install_features` | Run `featureUtility installFeature` | `true` |
 | `openliberty_admin_center_require_https` | Fail when HTTPS is not enabled | `true` |
+| `openliberty_admin_center_require_security_registry` | Fail when no user registry is detected | `true` |
 | `openliberty_https_enabled` / `openliberty_https_port` | Same variables as `port_config` | `false` / `9443` |
 
 ## Example Playbook
@@ -46,10 +55,13 @@ Admin Center is available at `https://<host>:<https_port>/adminCenter/`.
   hosts: liberty_servers
   vars:
     openliberty_https_enabled: true
+    openliberty_security_users:
+      - { name: admin, password: "{{ vault_admin_password }}" }
     openliberty_admin_center_administrator_users: [admin]
     openliberty_admin_center_reader_groups: [operators]
     openliberty_admin_center_extra_features: [monitor-1.0]
   roles:
+    - role: middleware_automation.open_liberty.security_config
     - role: middleware_automation.open_liberty.admin_center_config
 ```
 

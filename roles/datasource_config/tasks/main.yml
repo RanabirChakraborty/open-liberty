@@ -55,6 +55,7 @@
   when:
     - _openliberty_datasource_configured | bool
     - openliberty_datasource_install_features | bool
+  notify: Restart Open Liberty service
 
 - name: Ensure configDropins/overrides and JDBC driver directories exist
   ansible.builtin.file:
