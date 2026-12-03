@@ -1,6 +1,8 @@
 ---
 - name: Converge
   hosts: all
+  # Serialize across platforms so Java + Liberty extract do not OOM the runner.
+  serial: 1
   gather_facts: true
 
   roles:
