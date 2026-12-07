@@ -4,6 +4,9 @@ middleware\_automation.open\_liberty Release Notes
 
 .. contents:: Topics
 
+v1.1.0
+======
+
 v1.0.1
 ======
 
